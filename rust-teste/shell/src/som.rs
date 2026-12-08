@@ -1349,12 +1349,16 @@ unsafe extern "system" fn hud_proc(h: HWND, m: u32, w_: WPARAM, l: LPARAM) -> LR
             // brilho mudado pelas teclas (brilho.rs, pela thread do WMI). Com a Ilha ligada e mostrando volume/brilho
             // (ilha_volume), o brilho vai para ela, como o volume: nunca os dois avisos ao mesmo tempo
             let pct = (w_.0 as i32).clamp(0, 100);
-            if ilha::on() && shell::setting("ilha_volume", "1") != "0" {
-                ilha::brilho(pct);
+            if central::is_open() {
+                return LRESULT(0); // arrastando o brilho na Central de Controle
+            }
+            esconde_osd_windows(); // o aviso de brilho do Windows é a mesma janela do de volume
+            if ilha::brilho_hud(pct) {
+                hide_hud(); // a Ilha mostra; o aviso de volume aberto fecha na hora
                 return LRESULT(0);
             }
-            if central::is_open() || st.open {
-                return LRESULT(0); // arrastando o brilho na Central de Controle, ou com o menu de som aberto
+            if st.open {
+                return LRESULT(0); // com o menu de som aberto
             }
             st.bri = pct as f32 / 100.0;
             show_hud_de(true);

@@ -8,6 +8,17 @@ use comum::windows::Win32::System::Wmi::*;
 
 use crate::{ilha, log, shell, som};
 
+/// brilho novo (0..100), das teclas do notebook (WMI) ou das F14/F15 (central.rs). brilho_mac (ligado por padrão): o
+/// aviso de brilho do Mac, igual ao de volume; ele mesmo passa o valor para a Ilha quando ela mostra volume/brilho (nunca
+/// os dois). Desligado: só a Ilha. Pode ser chamada de qualquer thread (os dois caminhos postam mensagem).
+pub fn aviso(pct: i32) {
+    if shell::setting("brilho_mac", "1") != "0" {
+        som::brilho_aviso(pct.clamp(0, 100));
+    } else {
+        ilha::brilho(pct.clamp(0, 100));
+    }
+}
+
 pub fn start() {
     if shell::foto() {
         return;
@@ -46,13 +57,7 @@ pub fn start() {
             if obj.Get(w!("Brightness"), 0, &mut v, None, None).is_ok() {
                 // o valor vem como byte (VT_UI1); a conversão do VARIANT para i32 trata os tipos inteiros
                 if let Ok(i) = i32::try_from(&v) {
-                    // brilho_mac (desligado por padrão): o aviso de brilho do Mac, igual ao de volume; ele mesmo passa
-                    // o valor para a Ilha quando ela mostra volume/brilho (nunca os dois). Desligado: só a Ilha.
-                    if shell::setting("brilho_mac", "0") == "1" {
-                        som::brilho_aviso(i.clamp(0, 100));
-                    } else {
-                        ilha::brilho(i.clamp(0, 100));
-                    }
+                    aviso(i);
                 }
             }
         }

@@ -45,7 +45,6 @@ use crate::missioncontrol;
 use crate::bloqueio;
 use crate::palco;
 use crate::mesa;
-use crate::ilha;
 use crate::launchpad;
 use crate::spotlight;
 use crate::{anim, apps, backdrop, liquid, log, menubar, shell, ui, vidro};
@@ -3967,7 +3966,7 @@ pub fn brilho_passo(dir: i32) {
         with_st(|s| s.bright = b);
         bright_pedir(b);
         let pct = (b * 100.0).round() as i32;
-        shell::na_interface(Box::new(move || ilha::brilho(pct)));
+        crate::brilho::aviso(pct);
         unsafe {
             let _ = PostMessageW(HWND(w as *mut c_void), WM_CC_UPDATE, WPARAM(0), LPARAM(0));
         }

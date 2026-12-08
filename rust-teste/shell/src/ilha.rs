@@ -8891,6 +8891,16 @@ pub fn volume(level: f32, mute: bool) -> bool {
 pub fn brilho(pct: i32) {
     post(WM_IL_BRI, pct.max(0) as usize, 0);
 }
+/// o aviso de brilho do Mac (som.rs) pede a Ilha, com as mesmas condições do volume; false: o aviso mostra ele mesmo
+pub fn brilho_hud(pct: i32) -> bool {
+    let st = s();
+    if st.wnd.0.is_null() || !st.on || !st.vol_on || st.full || st.peek_on {
+        return false;
+    }
+    st.bri = pct.clamp(0, 100) as f32 / 100.0;
+    show_hud(Hud::Bri, 1500);
+    true
+}
 pub fn botao_mouse(down: bool, p: POINT) {
     post(WM_IL_BOTAO, down as usize, ((p.y as u16 as isize) << 16) | p.x as u16 as isize);
 }

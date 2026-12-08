@@ -468,11 +468,11 @@ pub fn telas() -> Page {
     }, ""));
     p.groups.push(rg);
     if sys::brightness() >= 0.0 {
-        // brilho_mac (pedido do Discord, desligado por padrão): o aviso de brilho do Mac nas teclas de brilho, como o de
+        // brilho_mac (pedido do Discord, ligado por padrão): o aviso de brilho do Mac nas teclas de brilho, como o de
         // volume; com a Ilha mostrando o volume, o brilho continua indo para ela
         p.groups.push(g0(vec![
             slider("Brilho", 0.0, 1.0, || sys::brightness().max(0.0), sys::set_brightness, &g1(0xE706), &g1(0xE706)),
-            toggle("Mostrar o aviso de brilho do Mac", || setting("brilho_mac", "0") == "1", |on| set_setting("brilho_mac", if on { "1" } else { "0" }), "Aparece ao mudar o brilho pelas teclas, como o aviso de volume. Com a Ilha Dinâmica mostrando o volume, o brilho aparece nela."),
+            toggle("Mostrar o aviso de brilho do Mac", || setting("brilho_mac", "1") != "0", |on| set_setting("brilho_mac", if on { "1" } else { "0" }), "Aparece ao mudar o brilho pelas teclas, como o aviso de volume. Com a Ilha Dinâmica mostrando o volume, o brilho aparece nela."),
         ]));
     }
     let rates = sys::refresh_rates();
